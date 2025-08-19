@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Gato de Schrödinger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: all 1s ease;
+        }
+
+        .game-container {
+            width: 600px;
+            height: 400px;
+            border: 2px solid #333;
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(240,240,240,0.7));
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .cat {
+            position: absolute;
+            width: 50px;
+            height: 45px;
+            background: #1a1a1a;
+            border-radius: 60% 60% 40% 40%;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .cat::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 5px;
+            width: 16px;
+            height: 20px;
+            background: #1a1a1a;
+            border-radius: 80% 20% 50% 50%;
+            transform: rotate(-20deg);
+        }
+
+        .cat::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            right: 5px;
+            width: 16px;
+            height: 20px;
+            background: #1a1a1a;
+            border-radius: 20% 80% 50% 50%;
+            transform: rotate(20deg);
+        }
+
+        .cat-eyes {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .cat-eye {
+            width: 12px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .cat-pupil {
+            position: absolute;
+            top: 3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 8px;
+            background: #000;
+            border-radius: 50%;
+        }
+
+        .cat-nose {
+            position: absolute;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 3px;
+            background: #8B4513;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .cat-whiskers {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cat-whiskers::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 2px;
+            width: 15px;
+            height: 1px;
+            background: #333;
+            border-radius: 1px;
+            box-shadow: 0 4px 0 #333, 0 -4px 0 #333;
+        }
+
+        .cat-whiskers::after {
+            content: '';
+            position: absolute;
+            right: -25px;
+            top: 2px;
+            width: 15px;
+            height: 1px;
+            background: #333;
+            border-radius: 1px;
+            box-shadow: 0 4px 0 #333, 0 -4px 0 #333;
+        }
+
+        .cat-tail {
+            position: absolute;
+            bottom: 5px;
+            right: -15px;
+            width: 20px;
+            height: 8px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            transform: rotate(45deg);
+            transform-origin: left center;
+        }
+
+        .threat {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: radial-gradient(circle, rgba(0,255,0,0.9), rgba(255,255,0,0.6), rgba(0,255,0,0.3));
+            border-radius: 50%;
+            transition: opacity 0.5s ease;
+            animation: radioactive-pulse 1.5s infinite;
+            border: 2px solid rgba(255,255,0,0.8);
+            box-shadow: 0 0 15px rgba(0,255,0,0.7), inset 0 0 10px rgba(255,255,0,0.5);
+        }
+
+        @keyframes radioactive-pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                opacity: 1;
+                background: radial-gradient(circle, rgba(0,255,0,0.9), rgba(255,255,0,0.6), rgba(0,255,0,0.3));
+                box-shadow: 0 0 15px rgba(0,255,0,0.7), inset 0 0 10px rgba(255,255,0,0.5);
+            }
+            50% { 
+                transform: scale(1.2); 
+                opacity: 0.8;
+                background: radial-gradient(circle, rgba(255,255,0,0.9), rgba(0,255,0,0.6), rgba(255,255,0,0.3));
+                box-shadow: 0 0 20px rgba(255,255,0,0.9), inset 0 0 15px rgba(0,255,0,0.5);
+            }
+        }
+
+        .safe-zone {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(0,255,0,0.3), transparent);
+            border-radius: 50%;
+            transition: all 1s ease;
+            animation: breathe 3s infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.4;
+            z-index: 20;
+        }
+
+        .uncertainty {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+            text-align: center;
+            opacity: 0.8;
+            transition: opacity 2s ease;
+        }
+
+        .quantum-state {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                rgba(0,0,0,0.1) 0%, 
+                transparent 50%, 
+                rgba(255,255,255,0.1) 100%);
+            animation: quantum-flux 4s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes quantum-flux {
+            0%, 100% { opacity: 0; }
+            25% { opacity: 0.3; }
+            50% { opacity: 0; }
+            75% { opacity: 0.5; }
+        }
+
+        .alive {
+            filter: saturate(1.2) brightness(1.1);
+        }
+
+        .dead {
+            filter: grayscale(1) opacity(0.6);
+        }
+
+        .superposition {
+            animation: flicker 0.1s infinite;
+        }
+
+        @keyframes flicker {
+            0% { filter: none; }
+            50% { filter: grayscale(1) opacity(0.6); }
+            100% { filter: saturate(1.2) brightness(1.1); }
+        }
+
+        .instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #555;
+            z-index: 30;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: opacity 0.5s ease;
+            font-size: 11px;
+            border: 1px solid #ddd;
+        }
+
+        .controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 25;
+            border: 1px solid #ddd;
+        }
+
+        .frequency-control {
+            margin-bottom: 10px;
+        }
+
+        .frequency-slider {
+            width: 120px;
+            margin: 5px 0;
+        }
+
+        .lives {
+            display: flex;
+            gap: 3px;
+        }
+
+        .heart {
+            width: 16px;
+            height: 16px;
+            color: #ff4444;
+            font-size: 16px;
+        }
+
+        .heart.lost {
+            color: #ccc;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #333;
+            z-index: 40;
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #ff4444;
+        }
+
+        .restart-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .restart-btn:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="quantum-state"></div>
+        
+        <div class="controls">
+            <div class="frequency-control">
+                <label>Frecuencia de cambios:</label><br>
+                <input type="range" min="1" max="10" value="5" class="frequency-slider" id="frequencySlider">
+                <br><span id="frequencyDisplay">5s</span>
+            </div>
+            <div>
+                <label>Vidas:</label><br>
+                <div class="lives" id="lives">
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions" id="instructions">
+            <h3>El Gato de Schrödinger</h3>
+            <p>Usa las flechas o WASD para moverte</p>
+            <p>¿Estás vivo? ¿Muerto? ¿Ambos?</p>
+            <p><em>Haz clic para comenzar la incertidumbre...</em></p>
+        </div>
+
+        <div class="cat" id="cat">
+            <div class="cat-eyes">
+                <div class="cat-eye">
+                    <div class="cat-pupil"></div>
+                </div>
+                <div class="cat-eye">
+                    <div class="cat-pupil"></div>
+                </div>
+            </div>
+            <div class="cat-nose"></div>
+            <div class="cat-whiskers"></div>
+            <div class="cat-tail"></div>
+        </div>
+        
+        <div class="status" id="status">
+            Estado: <span id="quantumState">Superposición cuántica</span><br>
+            Tiempo: <span id="time">0</span>s<br>
+            Realidad: <span id="reality">¿?</span>
+        </div>
+
+        <div class="uncertainty" id="uncertainty">
+            "La pregunta no es si estás vivo o muerto, sino si la pregunta misma tiene sentido..."
+        </div>
+    </div>
+
+    <script>
+        class SchrodingerGame {
+            constructor() {
+                this.cat = document.getElementById('cat');
+                this.container = document.getElementById('gameContainer');
+                this.statusElement = document.getElementById('quantumState');
+                this.timeElement = document.getElementById('time');
+                this.realityElement = document.getElementById('reality');
+                this.uncertaintyElement = document.getElementById('uncertainty');
+                this.instructions = document.getElementById('instructions');
+                this.frequencySlider = document.getElementById('frequencySlider');
+                this.frequencyDisplay = document.getElementById('frequencyDisplay');
+                this.livesContainer = document.getElementById('lives');
+                
+                this.catX = 280;
+                this.catY = 180;
+                this.threats = [];
+                this.safeZones = [];
+                this.gameTime = 0;
+                this.isObserved = true;
+                this.quantumState = 'superposition';
+                this.gameStarted = false;
+                this.lives = 5;
+                this.maxLives = 5;
+                this.frequencyInterval = 5; // segundos entre cambios de estado
+                this.gameOver = false;
+                
+                this.uncertaintyMessages = [
+                    "¿Has esquivado el peligro o solo has cambiado de pesadilla?",
+                    "El movimiento es una ilusión... ¿o la quietud?",
+                    "¿Existe el peligro si no lo observas?",
+                    "Cada paso podría ser el último... o el primero",
+                    "La supervivencia es solo una interpretación",
+                    "¿El tiempo avanza o retrocede en tu realidad?",
+                    "Los obstáculos aparecen cuando los esperas... ¿o no?",
+                    "Tu existencia es una pregunta sin respuesta"
+                ];
+                
+                this.setupEventListeners();
+                this.setupGame();
+            }
+
+            setupEventListeners() {
+                document.addEventListener('keydown', (e) => this.handleInput(e));
+                this.container.addEventListener('click', () => this.startGame());
+                
+                // Control deslizante de frecuencia
+                this.frequencySlider.addEventListener('input', (e) => {
+                    this.frequencyInterval = parseInt(e.target.value);
+                    this.frequencyDisplay.textContent = this.frequencyInterval + 's';
+                });
+                
+                // Simular "observación" con mouse hover
+                this.container.addEventListener('mouseenter', () => {
+                    this.isObserved = true;
+                });
+                
+                this.container.addEventListener('mouseleave', () => {
+                    this.isObserved = false;
+                    setTimeout(() => this.quantumFluctuation(), 1000);
+                });
+            }
+
+            startGame() {
+                if (!this.gameStarted) {
+                    this.gameStarted = true;
+                    this.instructions.classList.add('fade-out');
+                    this.updateLivesDisplay(); // Inicializar display de vidas
+                    this.gameLoop();
+                }
+            }
+
+            setupGame() {
+                this.updateCatPosition();
+            }
+
+            handleInput(event) {
+                if (!this.gameStarted) return;
+                
+                const speed = 20;
+                const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 's', 'a', 'd'];
+                
+                if (!keys.includes(event.key)) return;
+                
+                let newX = this.catX;
+                let newY = this.catY;
+                
+                switch(event.key) {
+                    case 'ArrowUp':
+                    case 'w':
+                        newY = Math.max(0, this.catY - speed);
+                        break;
+                    case 'ArrowDown':
+                    case 's':
+                        newY = Math.min(360, this.catY + speed);
+                        break;
+                    case 'ArrowLeft':
+                    case 'a':
+                        newX = Math.max(0, this.catX - speed);
+                        break;
+                    case 'ArrowRight':
+                    case 'd':
+                        newX = Math.min(560, this.catX + speed);
+                        break;
+                }
+                
+                // El movimiento es incierto - a veces funciona, a veces no
+                if (Math.random() > 0.1) {
+                    this.catX = newX;
+                    this.catY = newY;
+                    this.updateCatPosition();
+                }
+                
+                this.updateQuantumState();
+            }
+
+            updateCatPosition() {
+                this.cat.style.left = this.catX + 'px';
+                this.cat.style.top = this.catY + 'px';
+            }
+
+            updateQuantumState() {
+                if (this.gameOver) return;
+                
+                const rand = Math.random();
+                
+                // Usar la frecuencia ajustable
+                if (this.gameTime % this.frequencyInterval !== 0 && this.quantumState !== 'superposition') {
+                    return;
+                }
+                
+                if (this.isObserved) {
+                    if (rand < 0.3) {
+                        this.quantumState = 'alive';
+                        this.statusElement.textContent = 'Vivo (observado)';
+                        this.cat.className = 'cat alive';
+                        this.updateCatExpression('happy');
+                    } else if (rand < 0.7) {
+                        this.quantumState = 'superposition';
+                        this.statusElement.textContent = 'Superposición cuántica';
+                        this.cat.className = 'cat superposition';
+                        this.updateCatExpression('confused');
+                    } else {
+                        this.quantumState = 'dead';
+                        this.statusElement.textContent = 'Muerto (¿o no?)';
+                        this.cat.className = 'cat dead';
+                        this.updateCatExpression('dead');
+                    }
+                } else {
+                    this.quantumState = 'superposition';
+                    this.statusElement.textContent = 'Estado indefinido';
+                    this.cat.className = 'cat superposition';
+                    this.updateCatExpression('confused');
+                }
+                
+                // Actualizar realidad
+                const realities = ['Incierta', 'Fragmentada', 'Múltiple', '¿Existente?', 'Schrödinger'];
+                this.realityElement.textContent = realities[Math.floor(Math.random() * realities.length)];
+            }
+
+            updateCatExpression(state) {
+                const pupils = this.cat.querySelectorAll('.cat-pupil');
+                const eyes = this.cat.querySelectorAll('.cat-eye');
+                
+                switch(state) {
+                    case 'happy':
+                        pupils.forEach(pupil => {
+                            pupil.style.width = '6px';
+                            pupil.style.height = '8px';
+                            pupil.style.top = '3px';
+                        });
+                        break;
+                    case 'confused':
+                        pupils.forEach((pupil, index) => {
+                            pupil.style.width = '4px';
+                            pupil.style.height = '4px';
+                            pupil.style.top = index % 2 === 0 ? '2px' : '6px';
+                        });
+                        break;
+                    case 'dead':
+                        pupils.forEach(pupil => {
+                            pupil.style.width = '8px';
+                            pupil.style.height = '2px';
+                            pupil.style.top = '6px';
+                        });
+                        break;
+                }
+            }
+
+            spawnThreat() {
+                const threat = document.createElement('div');
+                threat.className = 'threat';
+                
+                // Posición aleatoria
+                const edge = Math.floor(Math.random() * 4);
+                let x, y;
+                
+                switch(edge) {
+                    case 0: // top
+                        x = Math.random() * 600;
+                        y = -30;
+                        break;
+                    case 1: // right
+                        x = 630;
+                        y = Math.random() * 400;
+                        break;
+                    case 2: // bottom
+                        x = Math.random() * 600;
+                        y = 430;
+                        break;
+                    case 3: // left
+                        x = -30;
+                        y = Math.random() * 400;
+                        break;
+                }
+                
+                threat.style.left = x + 'px';
+                threat.style.top = y + 'px';
+                
+                // A veces la amenaza es invisible cuando no observas
+                if (!this.isObserved && Math.random() < 0.5) {
+                    threat.style.opacity = '0.1';
+                }
+                
+                this.container.appendChild(threat);
+                
+                // Velocidad progresiva - empieza lenta y aumenta con el tiempo
+                const baseSpeed = Math.min(1 + (this.gameTime / 30), 4); // Max 4 de velocidad
+                const speed = baseSpeed + (Math.random() * 1.5); // Variación aleatoria
+                
+                // Mover hacia el gato
+                const moveInterval = setInterval(() => {
+                    if (Math.random() < 0.85) { // 85% probabilidad de moverse (menos errático)
+                        const dx = this.catX - parseFloat(threat.style.left);
+                        const dy = this.catY - parseFloat(threat.style.top);
+                        const distance = Math.sqrt(dx*dx + dy*dy);
+                        
+                        if (distance < 25) { // Colisión detectada
+                            this.handleThreatCollision();
+                            clearInterval(moveInterval);
+                            if (threat.parentNode) {
+                                threat.parentNode.removeChild(threat);
+                            }
+                            return;
+                        }
+                        
+                        if (distance > 0) {
+                            threat.style.left = (parseFloat(threat.style.left) + (dx/distance) * speed) + 'px';
+                            threat.style.top = (parseFloat(threat.style.top) + (dy/distance) * speed) + 'px';
+                        }
+                    }
+                }, 50); // Movimiento más fluido (50ms vs 100ms)
+                
+                // Remover después de un tiempo (más tiempo para amenazas lentas)
+                setTimeout(() => {
+                    clearInterval(moveInterval);
+                    if (threat.parentNode) {
+                        threat.parentNode.removeChild(threat);
+                    }
+                }, 12000);
+            }
+
+            handleThreatCollision() {
+                // Solo puede morir si NO está en estado "muerto"
+                if (this.quantumState !== 'dead' && this.lives > 0) {
+                    this.loseLife();
+                    this.uncertaintyElement.textContent = "La radiación cuántica ha colapsado tu onda de probabilidad...";
+                } else if (this.quantumState === 'dead') {
+                    // Si ya está muerto, la amenaza no puede afectarlo
+                    this.uncertaintyElement.textContent = "¿Cómo matar a quien ya no existe?";
+                } else {
+                    // Mensajes ambiguos para otros casos
+                    const outcomes = [
+                        "El peligro se ha desvanecido... ¿o eras tú?",
+                        "¿Hubo una colisión en otra realidad?",
+                        "El obstáculo te atravesó como si fueras un fantasma",
+                        "¿Era real la amenaza?"
+                    ];
+                    this.uncertaintyElement.textContent = outcomes[Math.floor(Math.random() * outcomes.length)];
+                }
+            }
+
+            loseLife() {
+                if (this.lives > 0) {
+                    this.lives--;
+                    this.updateLivesDisplay();
+                    
+                    if (this.lives <= 0) {
+                        this.endGame();
+                    }
+                }
+            }
+
+            updateLivesDisplay() {
+                const hearts = this.livesContainer.querySelectorAll('.heart');
+                hearts.forEach((heart, index) => {
+                    if (index >= this.lives) {
+                        heart.classList.add('lost');
+                    } else {
+                        heart.classList.remove('lost');
+                    }
+                });
+            }
+
+            endGame() {
+                this.gameOver = true;
+                const gameOverDiv = document.createElement('div');
+                gameOverDiv.className = 'game-over';
+                gameOverDiv.innerHTML = `
+                    <h2>Colapso Cuántico Final</h2>
+                    <p>Tu función de onda se ha colapsado completamente...</p>
+                    <p>Tiempo de supervivencia: ${this.gameTime} segundos</p>
+                    <p><em>"En el final, todos los gatos están tanto vivos como muertos..."</em></p>
+                    <button class="restart-btn" onclick="location.reload()">Reiniciar Experimento</button>
+                `;
+                this.container.appendChild(gameOverDiv);
+            }
+
+            quantumFluctuation() {
+                if (!this.isObserved && this.gameStarted) {
+                    // Cuando no observas, las cosas cambian
+                    if (Math.random() < 0.3) {
+                        this.catX = Math.random() * 560;
+                        this.catY = Math.random() * 360;
+                        this.updateCatPosition();
+                    }
+                    
+                    // Cambiar mensaje de incertidumbre
+                    if (Math.random() < 0.5) {
+                        const message = this.uncertaintyMessages[Math.floor(Math.random() * this.uncertaintyMessages.length)];
+                        this.uncertaintyElement.textContent = message;
+                    }
+                }
+            }
+
+            gameLoop() {
+                if (!this.gameStarted || this.gameOver) return;
+                
+                this.gameTime++;
+                this.timeElement.textContent = this.gameTime;
+                
+                // Dificultad progresiva para spawn de amenazas
+                let spawnChance = 0.2; // Chance base
+                if (this.gameTime > 15) spawnChance = 0.3; // A los 15s
+                if (this.gameTime > 30) spawnChance = 0.4; // A los 30s  
+                if (this.gameTime > 60) spawnChance = 0.5; // A los 60s
+                if (this.gameTime > 90) spawnChance = 0.6; // A los 90s
+                
+                // Frecuencia de spawn también aumenta
+                let spawnInterval = 3; // Intervalo base
+                if (this.gameTime > 30) spawnInterval = 2; // Cada 2s después de 30s
+                if (this.gameTime > 60) spawnInterval = 1; // Cada 1s después de 60s
+                
+                // Spawner amenazas con dificultad progresiva
+                if (this.gameTime % spawnInterval === 0 && Math.random() < spawnChance) {
+                    this.spawnThreat();
+                    
+                    // Chance de spawn múltiple en niveles avanzados
+                    if (this.gameTime > 45 && Math.random() < 0.3) {
+                        setTimeout(() => this.spawnThreat(), 200);
+                    }
+                    if (this.gameTime > 75 && Math.random() < 0.2) {
+                        setTimeout(() => this.spawnThreat(), 400);
+                    }
+                }
+                
+                // Cambiar estado cuántico usando frecuencia ajustable
+                if (this.gameTime % this.frequencyInterval === 0) {
+                    this.updateQuantumState();
+                }
+                
+                // Cambiar mensaje de incertidumbre
+                if (this.gameTime % 7 === 0) {
+                    const message = this.uncertaintyMessages[Math.floor(Math.random() * this.uncertaintyMessages.length)];
+                    this.uncertaintyElement.textContent = message;
+                }
+                
+                setTimeout(() => this.gameLoop(), 1000);
+            }
+        }
+
+        // Iniciar el juego cuando se carga la página
+        window.addEventListener('load', () => {
+            new SchrodingerGame();
+        });
+    </script>
+</body>
+</html>
